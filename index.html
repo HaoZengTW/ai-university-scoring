@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>評審評分系統</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", sans-serif; background: #f0f4f8; min-height: 100vh; color: #1a1a1a; }
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 999; }
+.overlay.hidden { display: none; }
+.modal { background: #fff; border-radius: 16px; padding: 2rem 1.75rem; width: 320px; }
+.modal h2 { font-size: 17px; font-weight: 500; margin-bottom: 6px; }
+.modal-sub { font-size: 13px; color: #888; margin-bottom: 1.25rem; line-height: 1.5; }
+.modal input { width: 100%; padding: 10px 14px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; outline: none; margin-bottom: 6px; }
+.modal input:focus { border-color: #185FA5; }
+.modal-err { font-size: 12px; color: #c0392b; min-height: 18px; margin-bottom: 8px; }
+.modal-btn { width: 100%; padding: 11px; background: #185FA5; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; }
+.modal-btn:hover { background: #0C447C; }
+.modal-btn:disabled { background: #9ab8d8; cursor: not-allowed; }
+#loadingOverlay { position: fixed; inset: 0; background: #f0f4f8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; z-index: 998; }
+#loadingOverlay.hidden { display: none; }
+.spinner { width: 36px; height: 36px; border: 3px solid #dde4ec; border-top-color: #185FA5; border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 14px; color: #666; }
+.error-screen { text-align: center; padding: 3rem 2rem; }
+.error-screen p:first-child { font-size: 16px; color: #c0392b; margin-bottom: 8px; }
+.error-screen p:last-child { font-size: 13px; color: #888; }
+header { background: #185FA5; color: #fff; padding: 0.9rem 1.25rem; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+header h1 { font-size: 16px; font-weight: 500; }
+.judge-pill { background: rgba(255,255,255,0.18); padding: 4px 12px; border-radius: 20px; font-size: 13px; }
+.progress-wrap { background: #c5d9ee; height: 4px; }
+.progress-fill { background: #fff; height: 4px; transition: width 0.4s; }
+.tab-nav { background: #fff; display: flex; overflow-x: auto; border-bottom: 1px solid #e4e8ed; padding: 0 0.75rem; gap: 2px; scrollbar-width: none; }
+.tab-nav::-webkit-scrollbar { display: none; }
+.tab-btn { flex-shrink: 0; padding: 11px 12px; border: none; background: none; font-size: 12px; color: #777; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.15s; display: flex; align-items: center; gap: 4px; }
+.tab-btn:hover { color: #185FA5; }
+.tab-btn.active { color: #185FA5; border-bottom-color: #185FA5; font-weight: 500; }
+.tab-btn.overview-tab { color: #555; font-size: 12px; }
+.tab-btn.overview-tab.active { color: #185FA5; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #ddd; flex-shrink: 0; }
+.dot.done { background: #2ecc71; }
+main { max-width: 640px; margin: 0 auto; padding: 1.25rem 1rem 7rem; }
+.group-header { margin-bottom: 1.25rem; }
+.group-name { font-size: 19px; font-weight: 500; }
+.score-card { background: #fff; border-radius: 12px; border: 1px solid #e4e8ed; padding: 1.1rem 1.25rem; margin-bottom: 10px; }
+.crit-header { display: flex; gap: 11px; margin-bottom: 12px; }
+.crit-num { width: 26px; height: 26px; background: #185FA5; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; margin-top: 2px; }
+.crit-name { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+.crit-desc { font-size: 12px; color: #777; line-height: 1.55; }
+.star-row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+.star-btn { background: #fff; border: 1.5px solid #ddd; border-radius: 8px; padding: 5px 11px; font-size: 14px; cursor: pointer; transition: all 0.12s; line-height: 1.4; color: #bbb; }
+.star-btn:hover { border-color: #185FA5; background: #f0f6ff; color: #185FA5; }
+.star-btn.sel { border-color: #185FA5; background: #185FA5; color: #fff; }
+.score-val { font-size: 12px; color: #999; margin-left: 4px; }
+.saving-dot { font-size: 11px; color: #27ae60; margin-left: 4px; opacity: 0; transition: opacity 0.3s; }
+.saving-dot.show { opacity: 1; }
+.summary-card { background: #eef5fd; border: 1px solid #b5d4f4; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 10px; }
+.sum-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid rgba(24,95,165,0.1); font-size: 13px; color: #444; }
+.sum-row:last-child { border: none; font-weight: 500; font-size: 14px; padding-top: 9px; color: #1a1a1a; }
+.sum-score { color: #185FA5; font-weight: 500; }
+.text-card { background: #fff; border-radius: 12px; border: 1px solid #e4e8ed; padding: 1.1rem 1.25rem; margin-bottom: 10px; }
+.text-card-label { font-size: 13px; font-weight: 500; color: #444; margin-bottom: 3px; }
+.text-card-hint { font-size: 12px; color: #aaa; margin-bottom: 10px; }
+.text-card textarea { width: 100%; border: 1px solid #e0e0e0; border-radius: 8px; padding: 9px 12px; font-size: 14px; resize: vertical; min-height: 80px; outline: none; font-family: inherit; background: #fafafa; color: #1a1a1a; }
+.text-card textarea:focus { border-color: #185FA5; background: #fff; }
+.text-card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.auto-saved { font-size: 11px; color: #27ae60; opacity: 0; transition: opacity 0.3s; }
+.auto-saved.show { opacity: 1; }
+.btn-save-text { padding: 6px 14px; border: 1px solid #185FA5; color: #185FA5; background: #fff; border-radius: 6px; font-size: 13px; cursor: pointer; }
+.btn-save-text:hover { background: #f0f6ff; }
+
+/* ── 總覽頁 ── */
+.overview-header { margin-bottom: 1.25rem; }
+.overview-header h2 { font-size: 19px; font-weight: 500; margin-bottom: 4px; }
+.overview-header p { font-size: 13px; color: #888; }
+.overview-progress { background: #fff; border-radius: 12px; border: 1px solid #e4e8ed; padding: 1.1rem 1.25rem; margin-bottom: 12px; }
+.ov-progress-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.ov-progress-label span:first-child { font-size: 13px; color: #555; }
+.ov-progress-label span:last-child { font-size: 13px; font-weight: 500; color: #185FA5; }
+.ov-bar-wrap { background: #e8f0f8; border-radius: 10px; height: 8px; overflow: hidden; }
+.ov-bar-fill { background: #185FA5; height: 8px; border-radius: 10px; transition: width 0.4s; }
+.overview-list { background: #fff; border-radius: 12px; border: 1px solid #e4e8ed; overflow: hidden; margin-bottom: 12px; }
+.ov-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 1.25rem; border-bottom: 1px solid #f0f3f7; cursor: pointer; transition: background 0.12s; gap: 12px; }
+.ov-row:last-child { border-bottom: none; }
+.ov-row:hover { background: #f6f9fc; }
+.ov-row-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ov-status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.ov-status-dot.done { background: #2ecc71; }
+.ov-status-dot.todo { background: #e0e0e0; }
+.ov-group-name { font-size: 14px; color: #1a1a1a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-row-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.ov-score { font-size: 13px; color: #185FA5; font-weight: 500; }
+.ov-badge-done { font-size: 11px; color: #27ae60; background: #eafaf1; border: 1px solid #a9dfb8; padding: 2px 9px; border-radius: 10px; }
+.ov-badge-todo { font-size: 11px; color: #e67e22; background: #fef9f0; border: 1px solid #f5cba7; padding: 2px 9px; border-radius: 10px; }
+.ov-arrow { font-size: 14px; color: #bbb; }
+.overview-submit { background: #fff; border-radius: 12px; border: 1px solid #e4e8ed; padding: 1.25rem; }
+.overview-submit p { font-size: 13px; color: #888; margin-bottom: 1rem; line-height: 1.6; }
+.btn-submit-ov { width: 100%; padding: 13px; background: #27ae60; color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; }
+.btn-submit-ov:hover { background: #1e8449; }
+.btn-submit-ov:disabled { background: #aaa; cursor: not-allowed; }
+
+/* ── Bottom bar ── */
+.bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e4e8ed; padding: 0.85rem 1rem; }
+.bottom-bar-inner { display: flex; gap: 8px; max-width: 640px; margin: 0 auto; }
+.btn-prev { padding: 10px 16px; background: #fff; color: #185FA5; border: 1.5px solid #185FA5; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.btn-prev:hover { background: #f0f6ff; }
+.btn-prev:disabled { border-color: #ccc; color: #ccc; cursor: not-allowed; }
+.btn-next { flex: 1; padding: 10px 0; background: #185FA5; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.btn-next:hover { background: #0C447C; }
+.btn-overview { padding: 10px 16px; background: #fff; color: #555; border: 1.5px solid #ccc; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.btn-overview:hover { border-color: #185FA5; color: #185FA5; background: #f0f6ff; }
+.toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: rgba(30,30,30,0.88); color: #fff; padding: 8px 20px; border-radius: 20px; font-size: 13px; z-index: 9999; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<script>
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbwC1Fvk38lq1MgTt1W7S4xApZeuyKQw8v3UMqoAygM0TwVh6G0aoZCm1g5acyMBORki/exec';
+</script>
+
+<div id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text">載入資料中…</div>
+</div>
+
+<div class="overlay hidden" id="nameModal">
+  <div class="modal">
+    <h2 id="modalTitle">評審登入</h2>
+    <p class="modal-sub">請輸入您的姓名，僅用於記錄用途，無需驗證。</p>
+    <input type="text" id="nameInput" placeholder="請輸入您的姓名" maxlength="20" />
+    <div class="modal-err" id="nameErr"></div>
+    <button class="modal-btn" id="startBtn" onclick="startSession()">開始評分</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<header>
+  <h1>AI University 競賽評分</h1>
+  <div class="judge-pill" id="judgePill">載入中…</div>
+</header>
+<div class="progress-wrap"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+<div class="tab-nav" id="tabNav"></div>
+<main id="mainContent"></main>
+
+<div class="bottom-bar" id="bottomBar" style="display:none">
+  <div class="bottom-bar-inner" id="bottomBarInner"></div>
+</div>
+
+<script>
+const params    = new URLSearchParams(location.search);
+const judgeCode = (params.get('j') || '').toLowerCase();
+
+let judgeName    = '';
+let GROUPS       = [];
+let CRITERIA     = [];
+let state        = {};
+let currentGroup = 0;      // -1 = 總覽
+let fieldTimers  = {};
+
+// ── 初始化 ────────────────────────────────────
+window.onload = async () => {
+  if (!judgeCode) {
+    showError('無效的評審連結', '請確認您使用的連結是否正確');
+    return;
+  }
+  document.getElementById('modalTitle').textContent = '評審 ' + judgeCode.toUpperCase() + ' 登入';
+
+  try {
+    const res  = await fetch(GAS_URL + '?j=' + judgeCode);
+    const data = await res.json();
+
+    GROUPS   = data.groupsList   || [];
+    CRITERIA = data.criteriaList || [];
+    state    = data.groups       || {};
+
+    if (!GROUPS.length || !CRITERIA.length) {
+      showError('尚未設定組別或題目', '請先在 Google Sheet 填寫 groups 與 criteria 工作表');
+      return;
+    }
+    if (data.judgeName) { judgeName = data.judgeName; afterLogin(); }
+    else showNameModal();
+
+  } catch(e) {
+    const cached = localStorage.getItem('scoring_' + judgeCode);
+    if (cached) {
+      const d  = JSON.parse(cached);
+      GROUPS   = d.groups_meta   || [];
+      CRITERIA = d.criteria_meta || [];
+      state    = d.groups        || {};
+      judgeName = d.judgeName    || '';
+    }
+    if (judgeName && GROUPS.length && CRITERIA.length) {
+      afterLogin(); showToast('離線模式：使用本機快取');
+    } else {
+      showError('無法連線至伺服器', '請確認網路連線後重新整理');
+    }
+  }
+};
+
+function showError(title, sub) {
+  document.getElementById('loadingOverlay').innerHTML =
+    `<div class="error-screen"><p>${title}</p><p>${sub}</p></div>`;
+}
+
+function showNameModal() {
+  document.getElementById('loadingOverlay').classList.add('hidden');
+  document.getElementById('nameModal').classList.remove('hidden');
+  setTimeout(() => document.getElementById('nameInput').focus(), 100);
+}
+
+function afterLogin() {
+  document.getElementById('loadingOverlay').classList.add('hidden');
+  document.getElementById('nameModal').classList.add('hidden');
+  document.getElementById('judgePill').textContent = judgeCode.toUpperCase() + '｜' + judgeName;
+  document.getElementById('bottomBar').style.display = 'flex';
+  cacheLocal();
+  switchGroup(0);
+}
+
+async function startSession() {
+  const name = document.getElementById('nameInput').value.trim();
+  if (!name) { document.getElementById('nameErr').textContent = '請輸入姓名'; return; }
+  const btn = document.getElementById('startBtn');
+  btn.disabled = true; btn.textContent = '儲存中…';
+  judgeName = name;
+  try { await gasPost({ action: 'saveName', judgeCode, name }); } catch(e) {}
+  afterLogin();
+}
+
+// ── Tabs ──────────────────────────────────────
+function renderTabs() {
+  let html = '';
+  GROUPS.forEach((g, i) => {
+    const done   = isGroupDone(g.id);
+    const active = i === currentGroup ? ' active' : '';
+    const label  = g.name.length > 5 ? g.name.slice(0, 5) + '…' : g.name;
+    html += `<button class="tab-btn${active}" onclick="switchGroup(${i})">${escHtml(label)}<span class="dot${done?' done':''}"></span></button>`;
+  });
+  const ovActive = currentGroup === -1 ? ' active' : '';
+  html += `<button class="tab-btn overview-tab${ovActive}" onclick="switchGroup(-1)">📋 總覽</button>`;
+  document.getElementById('tabNav').innerHTML = html;
+  updateProgress();
+}
+
+function updateProgress() {
+  const done = GROUPS.filter(g => isGroupDone(g.id)).length;
+  document.getElementById('progressFill').style.width = (done / GROUPS.length * 100) + '%';
+}
+
+function isGroupDone(gid) {
+  const s = state[gid]?.scores || {};
+  return CRITERIA.every(c => (s[String(c.num)] || 0) > 0);
+}
+
+function switchGroup(idx) {
+  currentGroup = idx;
+  renderTabs();
+  if (idx === -1) { renderOverview(); renderBottomBarOverview(); }
+  else { renderGroup(idx); renderBottomBarGroup(); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function prevGroup() { if (currentGroup > 0) switchGroup(currentGroup - 1); }
+function nextGroup() { if (currentGroup < GROUPS.length - 1) switchGroup(currentGroup + 1); }
+
+// ── Bottom bar ────────────────────────────────
+function renderBottomBarGroup() {
+  const isFirst = currentGroup === 0;
+  const isLast  = currentGroup === GROUPS.length - 1;
+  let html = `<button class="btn-prev" onclick="prevGroup()" ${isFirst?'disabled':''}>← 上一組</button>`;
+  if (isLast) {
+    html += `<button class="btn-overview" onclick="switchGroup(-1)">📋 總覽</button>`;
+  } else {
+    html += `<button class="btn-next" onclick="nextGroup()">下一組 →</button>`;
+  }
+  document.getElementById('bottomBarInner').innerHTML = html;
+}
+
+function renderBottomBarOverview() {
+  document.getElementById('bottomBarInner').innerHTML = '';
+}
+
+// ── Render group ──────────────────────────────
+function renderGroup(idx) {
+  const g        = GROUPS[idx];
+  const scores   = state[g.id]?.scores   || {};
+  const note     = state[g.id]?.note     || '';
+  const feedback = state[g.id]?.feedback || '';
+
+  let html = `<div class="group-header"><div class="group-name">${escHtml(g.name)}</div></div>`;
+
+  CRITERIA.forEach((c, ci) => {
+    const cnum = String(c.num);
+    const cur  = scores[cnum] || 0;
+    let stars  = '';
+    for (let s = 1; s <= 5; s++) {
+      stars += `<button class="star-btn${cur===s?' sel':''}" onclick="setScore('${g.id}','${cnum}',${s},this)">${'★'.repeat(s)}</button>`;
+    }
+    html += `<div class="score-card">
+      <div class="crit-header">
+        <div class="crit-num">${ci+1}</div>
+        <div><div class="crit-name">${escHtml(c.name)}</div><div class="crit-desc">${escHtml(c.desc)}</div></div>
+      </div>
+      <div class="star-row">${stars}
+        <span class="score-val" id="sv_${g.id}_${cnum}">${cur ? cur+' 分' : '未評'}</span>
+        <span class="saving-dot" id="sd_${g.id}_${cnum}">✓ 已儲存</span>
+      </div>
+    </div>`;
+  });
+
+  if (isGroupDone(g.id)) html += buildSummary(g.id, scores);
+  html += textCardHtml(g.id, 'note',     '評審備注',   '內部記錄，學生不會看到', note,     '儲存備注');
+  html += textCardHtml(g.id, 'feedback', '給學生的話', '送出後可供學生參考',     feedback, '儲存回饋');
+
+  document.getElementById('mainContent').innerHTML = html;
+
+  ['note','feedback'].forEach(field => {
+    const ta = document.getElementById(field+'_'+g.id);
+    if (!ta) return;
+    ta.addEventListener('input', () => {
+      const key = field+'_'+g.id;
+      clearTimeout(fieldTimers[key]);
+      fieldTimers[key] = setTimeout(() => saveTextField(g.id, field), 1500);
+    });
+  });
+}
+
+// ── Render overview ───────────────────────────
+function renderOverview() {
+  const total    = GROUPS.length;
+  const doneCount = GROUPS.filter(g => isGroupDone(g.id)).length;
+  const allDone  = doneCount === total;
+
+  let html = `<div class="overview-header">
+    <h2>評分總覽</h2>
+    <p>${judgeCode.toUpperCase()}｜${escHtml(judgeName)}</p>
+  </div>`;
+
+  html += `<div class="overview-progress">
+    <div class="ov-progress-label">
+      <span>完成進度</span>
+      <span>${doneCount} / ${total} 組</span>
+    </div>
+    <div class="ov-bar-wrap">
+      <div class="ov-bar-fill" style="width:${Math.round(doneCount/total*100)}%"></div>
+    </div>
+  </div>`;
+
+  html += `<div class="overview-list">`;
+  GROUPS.forEach((g, i) => {
+    const done  = isGroupDone(g.id);
+    const scores = state[g.id]?.scores || {};
+    const total  = CRITERIA.reduce((s,c) => s+(scores[String(c.num)]||0), 0);
+    const badge  = done
+      ? `<span class="ov-score">${total}分</span><span class="ov-badge-done">已完成</span>`
+      : `<span class="ov-badge-todo">未完成</span>`;
+    html += `<div class="ov-row" onclick="switchGroup(${i})">
+      <div class="ov-row-left">
+        <span class="ov-status-dot ${done?'done':'todo'}"></span>
+        <span class="ov-group-name">${escHtml(g.name)}</span>
+      </div>
+      <div class="ov-row-right">${badge}<span class="ov-arrow">›</span></div>
+    </div>`;
+  });
+  html += `</div>`;
+
+
+
+  document.getElementById('mainContent').innerHTML = html;
+}
+
+function textCardHtml(gid, field, label, hint, value, btnLabel) {
+  return `<div class="text-card">
+    <div class="text-card-label">${label}</div>
+    <div class="text-card-hint">${hint}</div>
+    <textarea id="${field}_${gid}" placeholder="${label}…">${escHtml(value)}</textarea>
+    <div class="text-card-footer">
+      <span class="auto-saved" id="${field}_saved_${gid}">✓ 已儲存</span>
+      <button class="btn-save-text" onclick="saveTextField('${gid}','${field}')">${btnLabel}</button>
+    </div>
+  </div>`;
+}
+
+function buildSummary(gid, scores) {
+  const total = CRITERIA.reduce((s,c) => s+(scores[String(c.num)]||0), 0);
+  let rows = CRITERIA.map(c =>
+    `<div class="sum-row"><span>${escHtml(c.name)}</span><span class="sum-score">${scores[String(c.num)]||'—'} 分</span></div>`
+  ).join('');
+  rows += `<div class="sum-row"><span>本組總分</span><span class="sum-score">${total} / ${CRITERIA.length*5}</span></div>`;
+  return `<div class="summary-card" id="sumCard_${gid}">${rows}</div>`;
+}
+
+// ── Score ─────────────────────────────────────
+async function setScore(gid, cnum, score, btn) {
+  if (!state[gid]) state[gid] = {};
+  if (!state[gid].scores) state[gid].scores = {};
+  state[gid].scores[String(cnum)] = score;
+  cacheLocal();
+
+  btn.closest('.star-row').querySelectorAll('.star-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  const sv = document.getElementById('sv_'+gid+'_'+cnum);
+  if (sv) sv.textContent = score + ' 分';
+  const sd = document.getElementById('sd_'+gid+'_'+cnum);
+  if (sd) { sd.classList.add('show'); setTimeout(() => sd.classList.remove('show'), 2000); }
+
+  if (isGroupDone(gid)) {
+    const existing      = document.getElementById('sumCard_'+gid);
+    const html          = buildSummary(gid, state[gid].scores);
+    const firstTextCard = document.querySelector('.text-card');
+    if (existing) existing.outerHTML = html;
+    else if (firstTextCard) firstTextCard.insertAdjacentHTML('beforebegin', html);
+    renderTabs();
+  }
+
+  try { await gasPost({ action:'saveScore', judgeCode, groupId:gid, criterionNum:cnum, score }); } catch(e) {}
+}
+
+// ── Text fields ───────────────────────────────
+async function saveTextField(gid, field) {
+  const ta = document.getElementById(field+'_'+gid);
+  if (!ta) return;
+  if (!state[gid]) state[gid] = {};
+  state[gid][field] = ta.value;
+  cacheLocal();
+  const savedEl = document.getElementById(field+'_saved_'+gid);
+  try {
+    await gasPost({ action: field==='note'?'saveNote':'saveFeedback', judgeCode, groupId:gid, [field]: ta.value });
+    if (savedEl) { savedEl.classList.add('show'); setTimeout(() => savedEl.classList.remove('show'), 2000); }
+  } catch(e) { showToast('儲存失敗，請確認網路'); }
+}
+
+// ── Submit ────────────────────────────────────
+async function submitAll() {
+  if (!confirm('確定送出所有評分？')) return;
+  const btn = document.querySelector('.btn-submit-ov');
+  if (!btn) return;
+  btn.disabled = true; btn.textContent = '送出中…';
+  try {
+    await gasPost({ action:'submitAll', judgeCode, name:judgeName });
+    btn.textContent      = '✅ 已送出';
+    btn.style.background = '#1e8449';
+    showToast('評分已成功送出！');
+  } catch(e) {
+    btn.disabled    = false;
+    btn.textContent = '📤 送出評分';
+    showToast('送出失敗，請確認網路後重試');
+  }
+}
+
+// ── Helpers ───────────────────────────────────
+async function gasPost(body) {
+  const res = await fetch(GAS_URL, {
+    method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body)
+  });
+  return res.json();
+}
+function cacheLocal() {
+  localStorage.setItem('scoring_'+judgeCode, JSON.stringify({
+    judgeName, groups_meta: GROUPS, criteria_meta: CRITERIA, groups: state
+  }));
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
