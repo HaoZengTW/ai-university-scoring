@@ -36,29 +36,65 @@ header h1 { font-size: 16px; font-weight: 500; }
 .tab-btn { flex-shrink: 0; padding: 11px 12px; border: none; background: none; font-size: 12px; color: #777; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.15s; display: flex; align-items: center; gap: 4px; }
 .tab-btn:hover { color: #185FA5; }
 .tab-btn.active { color: #185FA5; border-bottom-color: #185FA5; font-weight: 500; }
-.tab-btn.overview-tab { color: #555; font-size: 12px; }
-.tab-btn.overview-tab.active { color: #185FA5; }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: #ddd; flex-shrink: 0; }
 .dot.done { background: #2ecc71; }
 main { max-width: 640px; margin: 0 auto; padding: 1.25rem 1rem 7rem; }
 .group-header { margin-bottom: 1.25rem; }
 .group-name { font-size: 19px; font-weight: 500; }
+
+/* ── Score card ── */
 .score-card { background: #fff; border-radius: 12px; border: 1px solid #e4e8ed; padding: 1.1rem 1.25rem; margin-bottom: 10px; }
-.crit-header { display: flex; gap: 11px; margin-bottom: 12px; }
+.crit-header { display: flex; gap: 11px; margin-bottom: 14px; }
 .crit-num { width: 26px; height: 26px; background: #185FA5; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; margin-top: 2px; }
+.crit-info { flex: 1; min-width: 0; }
 .crit-name { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
 .crit-desc { font-size: 12px; color: #777; line-height: 1.55; }
-.star-row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
-.star-btn { background: #fff; border: 1.5px solid #ddd; border-radius: 8px; padding: 5px 11px; font-size: 14px; cursor: pointer; transition: all 0.12s; line-height: 1.4; color: #bbb; }
-.star-btn:hover { border-color: #185FA5; background: #f0f6ff; color: #185FA5; }
-.star-btn.sel { border-color: #185FA5; background: #185FA5; color: #fff; }
-.score-val { font-size: 12px; color: #999; margin-left: 4px; }
-.saving-dot { font-size: 11px; color: #27ae60; margin-left: 4px; opacity: 0; transition: opacity 0.3s; }
+.crit-weight-badge { display: inline-block; font-size: 11px; color: #185FA5; background: #eef5fd; border: 1px solid #b5d4f4; border-radius: 10px; padding: 1px 8px; margin-top: 5px; }
+
+/* ── Slider scoring UI ── */
+.score-input-wrap { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.score-slider-col { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.slider-track { position: relative; height: 36px; display: flex; align-items: center; }
+input[type=range] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 6px; border-radius: 3px; outline: none; cursor: pointer;
+  background: linear-gradient(to right, #185FA5 0%, #185FA5 var(--pct, 0%), #e0e8f0 var(--pct, 0%), #e0e8f0 100%);
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+  background: #185FA5; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(24,95,165,0.35); cursor: pointer;
+}
+input[type=range]::-moz-range-thumb {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #185FA5; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(24,95,165,0.35); cursor: pointer;
+}
+input[type=range].unset { background: #e0e8f0; }
+input[type=range].unset::-webkit-slider-thumb { background: #b0c4d8; }
+input[type=range].unset::-moz-range-thumb { background: #b0c4d8; }
+.slider-labels { display: flex; justify-content: space-between; font-size: 11px; color: #aaa; padding: 0 2px; }
+.score-number-col { display: flex; flex-direction: column; align-items: center; gap: 3px; flex-shrink: 0; }
+.score-number-box { position: relative; }
+.score-number-box input[type=number] {
+  width: 64px; height: 48px; border: 1.5px solid #ddd; border-radius: 10px;
+  font-size: 22px; font-weight: 600; text-align: center; color: #185FA5;
+  outline: none; background: #f8fbff;
+  -moz-appearance: textfield;
+}
+.score-number-box input[type=number]::-webkit-outer-spin-button,
+.score-number-box input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+.score-number-box input[type=number]:focus { border-color: #185FA5; background: #fff; }
+.score-number-box input[type=number].unset { color: #bbb; border-color: #e0e0e0; }
+.score-max-label { font-size: 11px; color: #aaa; }
+.saving-dot { font-size: 11px; color: #27ae60; opacity: 0; transition: opacity 0.3s; text-align: center; }
 .saving-dot.show { opacity: 1; }
+
+/* ── Summary ── */
 .summary-card { background: #eef5fd; border: 1px solid #b5d4f4; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 10px; }
 .sum-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid rgba(24,95,165,0.1); font-size: 13px; color: #444; }
 .sum-row:last-child { border: none; font-weight: 500; font-size: 14px; padding-top: 9px; color: #1a1a1a; }
 .sum-score { color: #185FA5; font-weight: 500; }
+
+/* ── Text cards ── */
 .text-card { background: #fff; border-radius: 12px; border: 1px solid #e4e8ed; padding: 1.1rem 1.25rem; margin-bottom: 10px; }
 .text-card-label { font-size: 13px; font-weight: 500; color: #444; margin-bottom: 3px; }
 .text-card-hint { font-size: 12px; color: #aaa; margin-bottom: 10px; }
@@ -70,12 +106,12 @@ main { max-width: 640px; margin: 0 auto; padding: 1.25rem 1rem 7rem; }
 .btn-save-text { padding: 6px 14px; border: 1px solid #185FA5; color: #185FA5; background: #fff; border-radius: 6px; font-size: 13px; cursor: pointer; }
 .btn-save-text:hover { background: #f0f6ff; }
 
-/* ── 總覽頁 ── */
+/* ── Overview ── */
 .overview-header { margin-bottom: 1.25rem; }
 .overview-header h2 { font-size: 19px; font-weight: 500; margin-bottom: 4px; }
 .overview-header p { font-size: 13px; color: #888; }
 .overview-progress { background: #fff; border-radius: 12px; border: 1px solid #e4e8ed; padding: 1.1rem 1.25rem; margin-bottom: 12px; }
-.ov-progress-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.ov-progress-label { display: flex; justify-content: space-between; margin-bottom: 10px; }
 .ov-progress-label span:first-child { font-size: 13px; color: #555; }
 .ov-progress-label span:last-child { font-size: 13px; font-weight: 500; color: #185FA5; }
 .ov-bar-wrap { background: #e8f0f8; border-radius: 10px; height: 8px; overflow: hidden; }
@@ -88,7 +124,7 @@ main { max-width: 640px; margin: 0 auto; padding: 1.25rem 1rem 7rem; }
 .ov-status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 .ov-status-dot.done { background: #2ecc71; }
 .ov-status-dot.todo { background: #e0e0e0; }
-.ov-group-name { font-size: 14px; color: #1a1a1a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ov-group-name { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ov-row-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .ov-score { font-size: 13px; color: #185FA5; font-weight: 500; }
 .ov-badge-done { font-size: 11px; color: #27ae60; background: #eafaf1; border: 1px solid #a9dfb8; padding: 2px 9px; border-radius: 10px; }
@@ -138,7 +174,7 @@ const GAS_URL = 'https://script.google.com/macros/s/AKfycbwC1Fvk38lq1MgTt1W7S4xA
 <div class="toast" id="toast"></div>
 
 <header>
-  <h1>AI University 競賽評分</h1>
+  <h1>發表競賽評分系統</h1>
   <div class="judge-pill" id="judgePill">載入中…</div>
 </header>
 <div class="progress-wrap"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
@@ -157,32 +193,26 @@ let judgeName    = '';
 let GROUPS       = [];
 let CRITERIA     = [];
 let state        = {};
-let currentGroup = 0;      // -1 = 總覽
+let currentGroup = 0;
 let fieldTimers  = {};
+let scoreTimers  = {};
 
 // ── 初始化 ────────────────────────────────────
 window.onload = async () => {
-  if (!judgeCode) {
-    showError('無效的評審連結', '請確認您使用的連結是否正確');
-    return;
-  }
+  if (!judgeCode) { showError('無效的評審連結', '請確認您使用的連結是否正確'); return; }
   document.getElementById('modalTitle').textContent = '評審 ' + judgeCode.toUpperCase() + ' 登入';
 
   try {
     const res  = await fetch(GAS_URL + '?j=' + judgeCode);
     const data = await res.json();
-
     GROUPS   = data.groupsList   || [];
     CRITERIA = data.criteriaList || [];
     state    = data.groups       || {};
-
     if (!GROUPS.length || !CRITERIA.length) {
-      showError('尚未設定組別或題目', '請先在 Google Sheet 填寫 groups 與 criteria 工作表');
-      return;
+      showError('尚未設定組別或題目', '請先在 Google Sheet 填寫 groups 與 criteria 工作表'); return;
     }
     if (data.judgeName) { judgeName = data.judgeName; afterLogin(); }
     else showNameModal();
-
   } catch(e) {
     const cached = localStorage.getItem('scoring_' + judgeCode);
     if (cached) {
@@ -192,25 +222,20 @@ window.onload = async () => {
       state    = d.groups        || {};
       judgeName = d.judgeName    || '';
     }
-    if (judgeName && GROUPS.length && CRITERIA.length) {
-      afterLogin(); showToast('離線模式：使用本機快取');
-    } else {
-      showError('無法連線至伺服器', '請確認網路連線後重新整理');
-    }
+    if (judgeName && GROUPS.length && CRITERIA.length) { afterLogin(); showToast('離線模式：使用本機快取'); }
+    else showError('無法連線至伺服器', '請確認網路連線後重新整理');
   }
 };
 
-function showError(title, sub) {
+function showError(t, s) {
   document.getElementById('loadingOverlay').innerHTML =
-    `<div class="error-screen"><p>${title}</p><p>${sub}</p></div>`;
+    `<div class="error-screen"><p>${t}</p><p>${s}</p></div>`;
 }
-
 function showNameModal() {
   document.getElementById('loadingOverlay').classList.add('hidden');
   document.getElementById('nameModal').classList.remove('hidden');
   setTimeout(() => document.getElementById('nameInput').focus(), 100);
 }
-
 function afterLogin() {
   document.getElementById('loadingOverlay').classList.add('hidden');
   document.getElementById('nameModal').classList.add('hidden');
@@ -219,7 +244,6 @@ function afterLogin() {
   cacheLocal();
   switchGroup(0);
 }
-
 async function startSession() {
   const name = document.getElementById('nameInput').value.trim();
   if (!name) { document.getElementById('nameErr').textContent = '請輸入姓名'; return; }
@@ -240,7 +264,7 @@ function renderTabs() {
     html += `<button class="tab-btn${active}" onclick="switchGroup(${i})">${escHtml(label)}<span class="dot${done?' done':''}"></span></button>`;
   });
   const ovActive = currentGroup === -1 ? ' active' : '';
-  html += `<button class="tab-btn overview-tab${ovActive}" onclick="switchGroup(-1)">📋 總覽</button>`;
+  html += `<button class="tab-btn${ovActive}" onclick="switchGroup(-1)">📋 總覽</button>`;
   document.getElementById('tabNav').innerHTML = html;
   updateProgress();
 }
@@ -259,25 +283,21 @@ function switchGroup(idx) {
   currentGroup = idx;
   renderTabs();
   if (idx === -1) { renderOverview(); renderBottomBarOverview(); }
-  else { renderGroup(idx); renderBottomBarGroup(); }
+  else            { renderGroup(idx); renderBottomBarGroup(); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function prevGroup() { if (currentGroup > 0) switchGroup(currentGroup - 1); }
 function nextGroup() { if (currentGroup < GROUPS.length - 1) switchGroup(currentGroup + 1); }
 
-// ── Bottom bar ────────────────────────────────
 function renderBottomBarGroup() {
   const isFirst = currentGroup === 0;
   const isLast  = currentGroup === GROUPS.length - 1;
   let html = `<button class="btn-prev" onclick="prevGroup()" ${isFirst?'disabled':''}>← 上一組</button>`;
-  if (isLast) {
-    html += `<button class="btn-overview" onclick="switchGroup(-1)">📋 總覽</button>`;
-  } else {
-    html += `<button class="btn-next" onclick="nextGroup()">下一組 →</button>`;
-  }
+  html += isLast
+    ? `<button class="btn-overview" onclick="switchGroup(-1)">📋 總覽</button>`
+    : `<button class="btn-next" onclick="nextGroup()">下一組 →</button>`;
   document.getElementById('bottomBarInner').innerHTML = html;
 }
-
 function renderBottomBarOverview() {
   document.getElementById('bottomBarInner').innerHTML = '';
 }
@@ -292,20 +312,44 @@ function renderGroup(idx) {
   let html = `<div class="group-header"><div class="group-name">${escHtml(g.name)}</div></div>`;
 
   CRITERIA.forEach((c, ci) => {
-    const cnum = String(c.num);
-    const cur  = scores[cnum] || 0;
-    let stars  = '';
-    for (let s = 1; s <= 5; s++) {
-      stars += `<button class="star-btn${cur===s?' sel':''}" onclick="setScore('${g.id}','${cnum}',${s},this)">${'★'.repeat(s)}</button>`;
-    }
+    const cnum    = String(c.num);
+    const weight  = Number(c.weight) || 5;
+    const cur     = scores[cnum] || 0;
+    const pct     = cur > 0 ? Math.round((cur / weight) * 100) : 0;
+    const unsetCls = cur === 0 ? ' unset' : '';
+
     html += `<div class="score-card">
       <div class="crit-header">
         <div class="crit-num">${ci+1}</div>
-        <div><div class="crit-name">${escHtml(c.name)}</div><div class="crit-desc">${escHtml(c.desc)}</div></div>
+        <div class="crit-info">
+          <div class="crit-name">${escHtml(c.name)}</div>
+          <div class="crit-desc">${escHtml(c.desc)}</div>
+          <span class="crit-weight-badge">滿分 ${weight} 分</span>
+        </div>
       </div>
-      <div class="star-row">${stars}
-        <span class="score-val" id="sv_${g.id}_${cnum}">${cur ? cur+' 分' : '未評'}</span>
-        <span class="saving-dot" id="sd_${g.id}_${cnum}">✓ 已儲存</span>
+      <div class="score-input-wrap">
+        <div class="score-slider-col">
+          <div class="slider-track">
+            <input type="range" id="slider_${g.id}_${cnum}"
+              min="1" max="${weight}" value="${cur > 0 ? cur : 1}"
+              class="${unsetCls}"
+              style="--pct:${pct}%"
+              oninput="onSliderInput('${g.id}','${cnum}',${weight},this)"
+              onchange="onSliderCommit('${g.id}','${cnum}',${weight},this)" />
+          </div>
+          <div class="slider-labels"><span>1</span><span>${Math.round(weight/2)}</span><span>${weight}</span></div>
+        </div>
+        <div class="score-number-col">
+          <div class="score-number-box">
+            <input type="number" id="num_${g.id}_${cnum}"
+              min="1" max="${weight}" value="${cur > 0 ? cur : ''}"
+              placeholder="—"
+              class="${unsetCls}"
+              oninput="onNumInput('${g.id}','${cnum}',${weight},this)" />
+          </div>
+          <div class="score-max-label">/ ${weight}</div>
+          <div class="saving-dot" id="sd_${g.id}_${cnum}">✓ 已儲存</div>
+        </div>
       </div>
     </div>`;
   });
@@ -327,82 +371,49 @@ function renderGroup(idx) {
   });
 }
 
-// ── Render overview ───────────────────────────
-function renderOverview() {
-  const total    = GROUPS.length;
-  const doneCount = GROUPS.filter(g => isGroupDone(g.id)).length;
-  const allDone  = doneCount === total;
-
-  let html = `<div class="overview-header">
-    <h2>評分總覽</h2>
-    <p>${judgeCode.toUpperCase()}｜${escHtml(judgeName)}</p>
-  </div>`;
-
-  html += `<div class="overview-progress">
-    <div class="ov-progress-label">
-      <span>完成進度</span>
-      <span>${doneCount} / ${total} 組</span>
-    </div>
-    <div class="ov-bar-wrap">
-      <div class="ov-bar-fill" style="width:${Math.round(doneCount/total*100)}%"></div>
-    </div>
-  </div>`;
-
-  html += `<div class="overview-list">`;
-  GROUPS.forEach((g, i) => {
-    const done  = isGroupDone(g.id);
-    const scores = state[g.id]?.scores || {};
-    const total  = CRITERIA.reduce((s,c) => s+(scores[String(c.num)]||0), 0);
-    const badge  = done
-      ? `<span class="ov-score">${total}分</span><span class="ov-badge-done">已完成</span>`
-      : `<span class="ov-badge-todo">未完成</span>`;
-    html += `<div class="ov-row" onclick="switchGroup(${i})">
-      <div class="ov-row-left">
-        <span class="ov-status-dot ${done?'done':'todo'}"></span>
-        <span class="ov-group-name">${escHtml(g.name)}</span>
-      </div>
-      <div class="ov-row-right">${badge}<span class="ov-arrow">›</span></div>
-    </div>`;
-  });
-  html += `</div>`;
-
-
-
-  document.getElementById('mainContent').innerHTML = html;
+// ── Slider & number input ─────────────────────
+function onSliderInput(gid, cnum, weight, slider) {
+  const val = Number(slider.value);
+  slider.classList.remove('unset');
+  slider.style.setProperty('--pct', Math.round((val-1)/(weight-1)*100) + '%');
+  const numEl = document.getElementById('num_'+gid+'_'+cnum);
+  if (numEl) { numEl.value = val; numEl.classList.remove('unset'); }
 }
 
-function textCardHtml(gid, field, label, hint, value, btnLabel) {
-  return `<div class="text-card">
-    <div class="text-card-label">${label}</div>
-    <div class="text-card-hint">${hint}</div>
-    <textarea id="${field}_${gid}" placeholder="${label}…">${escHtml(value)}</textarea>
-    <div class="text-card-footer">
-      <span class="auto-saved" id="${field}_saved_${gid}">✓ 已儲存</span>
-      <button class="btn-save-text" onclick="saveTextField('${gid}','${field}')">${btnLabel}</button>
-    </div>
-  </div>`;
+function onSliderCommit(gid, cnum, weight, slider) {
+  const val = Number(slider.value);
+  commitScore(gid, cnum, val);
 }
 
-function buildSummary(gid, scores) {
-  const total = CRITERIA.reduce((s,c) => s+(scores[String(c.num)]||0), 0);
-  let rows = CRITERIA.map(c =>
-    `<div class="sum-row"><span>${escHtml(c.name)}</span><span class="sum-score">${scores[String(c.num)]||'—'} 分</span></div>`
-  ).join('');
-  rows += `<div class="sum-row"><span>本組總分</span><span class="sum-score">${total} / ${CRITERIA.length*5}</span></div>`;
-  return `<div class="summary-card" id="sumCard_${gid}">${rows}</div>`;
+function onNumInput(gid, cnum, weight, numEl) {
+  let val = parseInt(numEl.value, 10);
+  if (isNaN(val) || numEl.value === '') {
+    numEl.classList.add('unset');
+    const slider = document.getElementById('slider_'+gid+'_'+cnum);
+    if (slider) slider.classList.add('unset');
+    return;
+  }
+  val = Math.max(1, Math.min(weight, val));
+  numEl.value = val;
+  numEl.classList.remove('unset');
+  const slider = document.getElementById('slider_'+gid+'_'+cnum);
+  if (slider) {
+    slider.value = val;
+    slider.classList.remove('unset');
+    slider.style.setProperty('--pct', Math.round((val-1)/(weight-1)*100) + '%');
+  }
+  // debounce 儲存
+  const key = 'score_'+gid+'_'+cnum;
+  clearTimeout(scoreTimers[key]);
+  scoreTimers[key] = setTimeout(() => commitScore(gid, cnum, val), 600);
 }
 
-// ── Score ─────────────────────────────────────
-async function setScore(gid, cnum, score, btn) {
+async function commitScore(gid, cnum, score) {
   if (!state[gid]) state[gid] = {};
   if (!state[gid].scores) state[gid].scores = {};
   state[gid].scores[String(cnum)] = score;
   cacheLocal();
 
-  btn.closest('.star-row').querySelectorAll('.star-btn').forEach(b => b.classList.remove('sel'));
-  btn.classList.add('sel');
-  const sv = document.getElementById('sv_'+gid+'_'+cnum);
-  if (sv) sv.textContent = score + ' 分';
   const sd = document.getElementById('sd_'+gid+'_'+cnum);
   if (sd) { sd.classList.add('show'); setTimeout(() => sd.classList.remove('show'), 2000); }
 
@@ -416,6 +427,75 @@ async function setScore(gid, cnum, score, btn) {
   }
 
   try { await gasPost({ action:'saveScore', judgeCode, groupId:gid, criterionNum:cnum, score }); } catch(e) {}
+}
+
+// ── Overview ──────────────────────────────────
+function renderOverview() {
+  const total     = GROUPS.length;
+  const doneCount = GROUPS.filter(g => isGroupDone(g.id)).length;
+  const allDone   = doneCount === total;
+  const maxTotal  = CRITERIA.reduce((s,c) => s + (Number(c.weight)||5), 0);
+
+  let html = `<div class="overview-header">
+    <h2>評分總覽</h2>
+    <p>${judgeCode.toUpperCase()}｜${escHtml(judgeName)}</p>
+  </div>
+  <div class="overview-progress">
+    <div class="ov-progress-label"><span>完成進度</span><span>${doneCount} / ${total} 組</span></div>
+    <div class="ov-bar-wrap"><div class="ov-bar-fill" style="width:${Math.round(doneCount/total*100)}%"></div></div>
+  </div>
+  <div class="overview-list">`;
+
+  GROUPS.forEach((g, i) => {
+    const done   = isGroupDone(g.id);
+    const scores = state[g.id]?.scores || {};
+    const total  = CRITERIA.reduce((s,c) => s+(scores[String(c.num)]||0), 0);
+    const badge  = done
+      ? `<span class="ov-score">${total} / ${maxTotal}</span><span class="ov-badge-done">已完成</span>`
+      : `<span class="ov-badge-todo">未完成</span>`;
+    html += `<div class="ov-row" onclick="switchGroup(${i})">
+      <div class="ov-row-left">
+        <span class="ov-status-dot ${done?'done':'todo'}"></span>
+        <span class="ov-group-name">${escHtml(g.name)}</span>
+      </div>
+      <div class="ov-row-right">${badge}<span class="ov-arrow">›</span></div>
+    </div>`;
+  });
+
+  const submitMsg = allDone
+    ? '所有組別已完成評分，確認無誤後請送出。'
+    : `尚有 ${total - doneCount} 組未完成，點選上方列表可快速跳轉。`;
+
+  html += `</div>
+  <div class="overview-submit">
+    <p>${submitMsg}</p>
+    <button class="btn-submit-ov" ${allDone?'':'disabled'} onclick="submitAll()">📤 送出評分</button>
+  </div>`;
+
+  document.getElementById('mainContent').innerHTML = html;
+}
+
+function buildSummary(gid, scores) {
+  const total    = CRITERIA.reduce((s,c) => s+(scores[String(c.num)]||0), 0);
+  const maxTotal = CRITERIA.reduce((s,c) => s+(Number(c.weight)||5), 0);
+  let rows = CRITERIA.map(c => {
+    const w = Number(c.weight)||5;
+    return `<div class="sum-row"><span>${escHtml(c.name)}</span><span class="sum-score">${scores[String(c.num)]||'—'} / ${w}</span></div>`;
+  }).join('');
+  rows += `<div class="sum-row"><span>本組總分</span><span class="sum-score">${total} / ${maxTotal}</span></div>`;
+  return `<div class="summary-card" id="sumCard_${gid}">${rows}</div>`;
+}
+
+function textCardHtml(gid, field, label, hint, value, btnLabel) {
+  return `<div class="text-card">
+    <div class="text-card-label">${label}</div>
+    <div class="text-card-hint">${hint}</div>
+    <textarea id="${field}_${gid}" placeholder="${label}…">${escHtml(value)}</textarea>
+    <div class="text-card-footer">
+      <span class="auto-saved" id="${field}_saved_${gid}">✓ 已儲存</span>
+      <button class="btn-save-text" onclick="saveTextField('${gid}','${field}')">${btnLabel}</button>
+    </div>
+  </div>`;
 }
 
 // ── Text fields ───────────────────────────────
@@ -440,27 +520,21 @@ async function submitAll() {
   btn.disabled = true; btn.textContent = '送出中…';
   try {
     await gasPost({ action:'submitAll', judgeCode, name:judgeName });
-    btn.textContent      = '✅ 已送出';
-    btn.style.background = '#1e8449';
+    btn.textContent = '✅ 已送出'; btn.style.background = '#1e8449';
     showToast('評分已成功送出！');
   } catch(e) {
-    btn.disabled    = false;
-    btn.textContent = '📤 送出評分';
+    btn.disabled = false; btn.textContent = '📤 送出評分';
     showToast('送出失敗，請確認網路後重試');
   }
 }
 
 // ── Helpers ───────────────────────────────────
 async function gasPost(body) {
-  const res = await fetch(GAS_URL, {
-    method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body)
-  });
+  const res = await fetch(GAS_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body:JSON.stringify(body) });
   return res.json();
 }
 function cacheLocal() {
-  localStorage.setItem('scoring_'+judgeCode, JSON.stringify({
-    judgeName, groups_meta: GROUPS, criteria_meta: CRITERIA, groups: state
-  }));
+  localStorage.setItem('scoring_'+judgeCode, JSON.stringify({ judgeName, groups_meta:GROUPS, criteria_meta:CRITERIA, groups:state }));
 }
 function showToast(msg) {
   const t = document.getElementById('toast');
